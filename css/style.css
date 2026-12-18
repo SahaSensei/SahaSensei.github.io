@@ -635,4 +635,4 @@ html.ja .toast{font-size:14px}
   .int-bg::after{background:linear-gradient(180deg,var(--ink) 0%,rgba(10,9,8,.1) 25%,rgba(10,9,8,.35) 55%,rgba(10,9,8,.95) 85%,var(--ink) 100%)}
 }
 
-@media (max-width:900px){#intro .hikite{display:none}}
+#intro .hikite{display:none}
