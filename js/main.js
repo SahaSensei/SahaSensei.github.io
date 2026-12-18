@@ -42,28 +42,11 @@ function kamon() {
 }
 $$('.kamon-slot').forEach(s => s.innerHTML = kamon());
 
-/* ============ samurai silhouette (seen from behind), feet at 0,0 ============ */
-function samurai(id = '') {
-  const rim = 'stroke="rgba(236,213,150,.42)" stroke-width="1.3"';
-  return `<g class="samurai" ${id}>
-   <ellipse cx="0" cy="2" rx="70" ry="6" fill="#000" opacity=".6"/>
-   <path d="M-46-226Q-30-240 0-241Q30-240 46-226L41-150H-41Z" fill="#040303" ${rim}/>
-   <path fill="#040303" ${rim} d="M-46-224L-76-150Q-68-131-44-135L-35-176Z"><animate attributeName="d" dur="3.2s" repeatCount="indefinite" values="M-46-224L-76-150Q-68-131-44-135L-35-176Z;M-46-224L-79-152Q-71-133-46-136L-35-176Z;M-46-224L-76-150Q-68-131-44-135L-35-176Z"/></path>
-   <path fill="#040303" ${rim} d="M46-224L76-150Q68-131 44-135L35-176Z"><animate attributeName="d" dur="3.2s" repeatCount="indefinite" values="M46-224L76-150Q68-131 44-135L35-176Z;M46-224L82-153Q75-133 47-136L35-176Z;M46-224L76-150Q68-131 44-135L35-176Z"/></path>
-   <path fill="#040303" ${rim} d="M-38-152H38Q52-70 70 0H-70Q-52-70-38-152Z"><animate attributeName="d" dur="2.6s" repeatCount="indefinite" values="M-38-152H38Q52-70 70 0H-70Q-52-70-38-152Z;M-38-152H38Q56-70 80-2H-66Q-50-70-38-152Z;M-38-152H38Q52-70 70 0H-70Q-52-70-38-152Z"/></path>
-   <path d="M-39-151H39" stroke="#c9a24b" stroke-width="2.2" opacity=".75"/>
-   <path d="M-30-146L-122-98" stroke="#040303" stroke-width="7.5" stroke-linecap="round"/>
-   <path d="M-30-146L-122-98" stroke="rgba(236,213,150,.35)" stroke-width="1" stroke-linecap="round" transform="translate(0,-3.6)"/>
-   <circle cx="-122" cy="-98" r="4" fill="#c9a24b"/>
-   <rect x="-6" y="-256" width="12" height="18" fill="#040303"/>
-   <path fill="#040303" ${rim} d="M4-290C24-300 48-288 74-258C52-268 30-270 8-276Z"><animate attributeName="d" dur="2.2s" repeatCount="indefinite" values="M4-290C24-300 48-288 74-258C52-268 30-270 8-276Z;M4-290C26-298 52-292 82-270C56-274 32-272 8-276Z;M4-290C24-300 48-288 74-258C52-268 30-270 8-276Z"/></path>
-   <ellipse cx="0" cy="-268" rx="15.5" ry="18.5" fill="#040303" ${rim}/>
-   <ellipse cx="3" cy="-289" rx="7" ry="5" fill="#040303"/>
-   <path d="M10-276C30-282 50-270 80-278" stroke="#a3221a" stroke-width="3.2" fill="none" stroke-linecap="round"><animate attributeName="d" dur="1.9s" repeatCount="indefinite" values="M10-276C30-282 50-270 80-278;M10-276C30-270 54-286 84-270;M10-276C30-282 50-270 80-278"/></path>
-   <path d="M10-273C28-272 44-262 66-262" stroke="#a3221a" stroke-width="2.4" fill="none" stroke-linecap="round"><animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M10-273C28-272 44-262 66-262;M10-273C30-266 46-272 70-256;M10-273C28-272 44-262 66-262"/></path>
-   <path d="M-15-270Q0-276 15-270" stroke="#a3221a" stroke-width="3" fill="none"/>
-  </g>`;
-}
+/* ============ the ninja (illustration: FreePNGimg.com, credited in the footer) ============ */
+const NINJA = 'assets/img/ninja.png';
+const NW = 627, NH = 600;
+// as an SVG <image>, centred on x=0 with its lower edge at y=0
+const ninja = (h, cls = '') => { const w = h * NW / NH; return `<image href="${NINJA}" class="${cls}" x="${(-w / 2).toFixed(1)}" y="${-h}" width="${w.toFixed(1)}" height="${h}"/>`; };
 
 /* ============ seeded noise + ridge builder ============ */
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -161,7 +144,8 @@ function buildScene() {
     <path d="M640 900L720 ${cliff.yAt(720) + 60}L760 ${cliff.yAt(760)}L${cliff.d.slice(cliff.d.indexOf('L') + 1)}" fill="#030303"/>
     <path d="${ridge(77, 860, 80, 0, 900).d}" fill="#050506"/>
     ${pine}
-    <g transform="translate(1060 ${sy + 2})">${samurai()}</g>`;
+    <ellipse cx="1060" cy="${sy + 6}" rx="150" ry="10" fill="#000" opacity=".7"/>
+    <g transform="translate(1060 ${sy + 36})"><g class="ninja-hero">${ninja(500, 'ninja-img')}</g></g>`;
 }
 
 function pineTree(x, y) {
@@ -196,7 +180,7 @@ function buildFinale() {
     <g fill="#0a0908" opacity=".55"><rect x="560" y="360" width="480" height="5"/><rect x="600" y="392" width="400" height="7"/><rect x="580" y="428" width="440" height="9"/></g>
     ${kumo(160, 250, 420, 26, .25)}${kumo(1050, 300, 460, 28, .22)}
     <path d="${f1.d}" fill="#120c0a"/><path d="${f2.d}" fill="#050404"/>
-    <g transform="translate(800 ${sy + 2}) scale(.42)"><g class="fin-walker">${samurai()}</g></g>`;
+    <g transform="translate(800 ${sy + 14})"><g class="fin-walker">${ninja(150, 'ninja-sil')}</g></g>`;
 }
 
 /* ============ RENDER CONTENT ============ */
@@ -245,7 +229,7 @@ function renderEmaki() {
       <p class="st-d">${T(j.en.d, j.ja.d)}</p></article>`;
   }).join(''));
   $('#emakiPath').insertAdjacentHTML('beforeend', '<path id="emakiInk"/>');
-  $('#walker').innerHTML = `<svg viewBox="-95 -305 190 312">${samurai()}</svg>`;
+  $('#walker').innerHTML = `<img src="${NINJA}" alt="">`;
 }
 function layoutEmakiPath() {
   const tr = $('#emakiTrack'), sv = $('#emakiPath');
@@ -793,7 +777,7 @@ function story() {
     ht.to(track, { x: () => -dist(), ease: 'none', duration: 1 }, 0)
       .fromTo(ink, { strokeDashoffset: () => +ink.dataset.len }, { strokeDashoffset: 0, ease: 'none', duration: 1 }, 0)
       .fromTo('#walker', { x: () => innerWidth * .08 }, { x: () => innerWidth * .92 - 60, ease: 'none', duration: 1 }, 0);
-    gsap.to('#walker svg', { y: -4, duration: .35, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    gsap.to('#walker img', { y: -4, duration: .35, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     $$('.station').forEach(st => {
       gsap.from(st.children, { opacity: 0, y: 26, stagger: .06, duration: .8, ease: 'power3.out',
         scrollTrigger: { trigger: st, containerAnimation: ht, start: 'left 82%', toggleActions: 'play none none reverse' } });
