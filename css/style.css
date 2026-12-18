@@ -564,7 +564,7 @@ html.ja .toast{font-size:14px}
   .st-seal{top:30px;right:24px}
   .roller,.walker,.emaki-path{display:none}
   .byobu{flex-direction:column;gap:14px;width:90vw}
-  .panel{min-height:0;transform:none!important}
+  .panel{flex:none;min-height:0;transform:none!important}
   .seals{grid-template-columns:1fr}
   .katana{grid-template-columns:1fr;gap:10px}
   .tsuka{flex-basis:70px}

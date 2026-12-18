@@ -715,7 +715,7 @@ function jump(id) {
 
 /* ============ LENIS ============ */
 let lenis = null;
-if (G && window.Lenis && !RM) {
+if (G && window.Lenis && !RM && FINE) {
   lenis = new Lenis({ lerp: .085, smoothWheel: true, wheelMultiplier: .9 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add(t => lenis.raf(t * 1000));
@@ -750,25 +750,33 @@ function story() {
     .to('#heroShade', { opacity: 1, duration: 1.2 }, 9)
     .to(lines[lines.length - 1], { opacity: 0, scale: .96, duration: .6 }, 9.5);
 
+  // One-shot reveals use IntersectionObserver. It is reliable on iOS Safari, where
+  // scroll-position maths can drift with the collapsing toolbar.
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target); const f = e.target.__rv; e.target.__rv = null; if (f) f();
+  }), { rootMargin: '0px 0px -10% 0px' });
+  const onSee = (el, fn) => { if (!el) return; el.__rv = fn; io.observe(el); };
+  let q = 0, qT;
+  const lag = () => { clearTimeout(qT); qT = setTimeout(() => { q = 0; }, 150); return Math.min(q++, 8) * .07; };
+  const seeFrom = (el, vars, trigger = el) => { const t = gsap.from(el, { ...vars, paused: true }); onSee(trigger, () => gsap.delayedCall(lag(), () => t.play())); };
+  const seeTl = (trigger, build, cb) => { const tl = build(gsap.timeline({ paused: true })); onSee(trigger, () => { cb && cb(); tl.play(); }); };
+
   // ---- Chapter heads
-  $$('.ch-head').forEach(h => {
-    const ch = h.closest('[data-ch]').dataset.ch;
-    gsap.timeline({ scrollTrigger: { trigger: h, start: 'top 78%', once: true, onEnter: () => { Snd.taiko(.55); } } })
-      .add(() => $('.ch-num', h).classList.add('in'))
-      .from($$('.ch-label', h), { opacity: 0, x: -20, duration: .8 }, .1)
-      .from($$('.ch-title .w>span', h), { yPercent: 115, duration: 1.1, stagger: .06, ease: 'expo.out' }, .15)
-      .from($('.ch-line', h), { scaleX: 0, duration: 1.4, ease: 'expo.inOut' }, .3)
-      .from($('.ch-seal', h), { scale: 2.6, rotation: -30, opacity: 0, duration: .5, ease: 'power4.in' }, .7)
-      .to(h, { x: 3, duration: .05, repeat: 3, yoyo: true }, 1.2);
-    void ch;
-  });
+  $$('.ch-head').forEach(h => seeTl(h, tl => tl
+    .add(() => $('.ch-num', h).classList.add('in'))
+    .from($$('.ch-label', h), { opacity: 0, x: -20, duration: .8 }, .1)
+    .from($$('.ch-title .w>span', h), { yPercent: 115, duration: 1.1, stagger: .06, ease: 'expo.out' }, .15)
+    .from($('.ch-line', h), { scaleX: 0, duration: 1.4, ease: 'expo.inOut' }, .3)
+    .from($('.ch-seal', h), { scale: 2.6, rotation: -30, opacity: 0, duration: .5, ease: 'power4.in' }, .7)
+    .to(h, { x: 3, duration: .05, repeat: 3, yoyo: true }, 1.2), () => Snd.taiko(.55)));
 
   // ---- Chapter I: lede, stats, emaki
-  gsap.from('#path .lede', { opacity: 0, y: 40, duration: 1.2, scrollTrigger: { trigger: '#path .lede', start: 'top 85%', once: true } });
-  ScrollTrigger.create({ trigger: '#stats', start: 'top 85%', once: true, onEnter: () => {
+  seeFrom($('#path .lede'), { opacity: 0, y: 40, duration: 1.2, clearProps: 'opacity,transform' });
+  onSee($('#stats'), () => {
     $$('#stats b').forEach(b => { const o = { v: 0 }; gsap.to(o, { v: +b.dataset.to, duration: 2.2, ease: 'power3.out', onUpdate: () => b.textContent = Math.round(o.v) }); });
     gsap.from('.stat', { opacity: 0, y: 30, stagger: .12, duration: 1, clearProps: 'opacity,transform' });
-  } });
+  });
 
   const mm = gsap.matchMedia();
   mm.add('(min-width: 901px)', () => {
@@ -794,16 +802,18 @@ function story() {
     return () => gsap.set(panels, { clearProps: 'all' });
   });
   mm.add('(max-width: 900px)', () => {
-    $$('.station').forEach(st => gsap.from(st, { opacity: 0, y: 40, duration: .9, scrollTrigger: { trigger: st, start: 'top 88%', once: true } }));
-    $$('.panel').forEach(p => gsap.from(p, { opacity: 0, rotationX: -30, y: 40, duration: 1, scrollTrigger: { trigger: p, start: 'top 90%', once: true } }));
+    $$('.station').forEach(st => seeFrom(st, { opacity: 0, y: 40, duration: .9, clearProps: 'opacity,transform' }));
+    $$('.panel').forEach(p => seeFrom(p, { opacity: 0, rotationX: -30, y: 40, duration: 1, clearProps: 'opacity,transform' }));
   });
-  gsap.from('.art-k', { scale: .6, opacity: 0, stagger: .05, duration: 1, ease: 'back.out(2)', scrollTrigger: { trigger: '#byobu', start: 'top 60%', once: true } });
+  $$('.art-k').forEach(k => seeFrom(k, { scale: .6, opacity: 0, duration: 1, ease: 'back.out(2)', clearProps: 'opacity,transform' }));
 
-  // ---- Interludes: words light up as you scroll
+  // ---- Interludes: words light up. Scrubbed with a mouse; a timed reveal on touch screens.
   $$('[data-words]').forEach(sec => {
     ['.l-en .w', '.l-ja .w'].forEach(sel => {
       const w = $$(sel, sec);
-      if (w.length) gsap.to(w, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top 70%', end: 'center 45%', scrub: 1 } });
+      if (!w.length) return;
+      if (FINE) gsap.to(w, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: sec, start: 'top 70%', end: 'center 45%', scrub: 1 } });
+      else onSee($('p', sec), () => gsap.to(w, { opacity: 1, stagger: .08, duration: .6, ease: 'power1.out' }));
     });
     gsap.fromTo($('p', sec), { scale: .94 }, { scale: 1.04, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
@@ -812,43 +822,34 @@ function story() {
   gsap.fromTo('.int-bg', { clipPath: 'inset(12% 0 12% 0)' }, { clipPath: 'inset(0% 0 0% 0)', ease: 'none', scrollTrigger: { trigger: '.int-scene', start: 'top bottom', end: 'top 20%', scrub: true } });
 
   // ---- Chapter III: scrolls
-  ScrollTrigger.batch('.sc-row', { start: 'top 92%', once: true, onEnter: b => gsap.from(b, { opacity: 0, x: -40, stagger: .06, duration: .9, ease: 'power3.out', clearProps: 'opacity,transform' }) });
+  $$('.sc-row').forEach(r => seeFrom(r, { opacity: 0, x: -40, duration: .9, ease: 'power3.out', clearProps: 'opacity,transform' }));
 
   // ---- Chapter IV: seals stamp down
-  $$('.honour').forEach((h, i) => {
-    gsap.timeline({ scrollTrigger: { trigger: h, start: 'top 82%', once: true } })
-      .from(h, { opacity: 0, y: 50, duration: .9, ease: 'power3.out', clearProps: 'opacity,transform', delay: (i % 3) * .12 })
-      .from($('.hanko', h), { scale: 2.8, rotation: -28, opacity: 0, duration: .42, ease: 'power4.in',
-        onComplete: () => { h.classList.add('stamped'); Snd.taiko(.35); gsap.fromTo(h, { x: -4 }, { x: 0, duration: .4, ease: 'elastic.out(1,.3)' }); } }, '-=.4');
-  });
+  $$('.honour').forEach(h => seeTl(h, tl => tl
+    .from(h, { opacity: 0, y: 50, duration: .9, ease: 'power3.out', clearProps: 'opacity,transform' })
+    .from($('.hanko', h), { scale: 2.8, rotation: -28, opacity: 0, duration: .42, ease: 'power4.in',
+      onComplete: () => { h.classList.add('stamped'); Snd.taiko(.35); gsap.fromTo(h, { x: -4 }, { x: 0, duration: .4, ease: 'elastic.out(1,.3)' }); } }, '-=.4')));
 
   // ---- Chapter V: ema drop onto their hooks
-  ScrollTrigger.batch('.ema', { start: 'top 94%', once: true, onEnter: b => gsap.from(b, { y: -60, rotation: () => gsap.utils.random(-14, 14), opacity: 0, stagger: .05, duration: 1.6, ease: 'elastic.out(1,.4)', clearProps: 'opacity,transform' }) });
+  $$('.ema').forEach(m => seeFrom(m, { y: -60, rotation: () => gsap.utils.random(-14, 14), opacity: 0, duration: 1.6, ease: 'elastic.out(1,.4)', clearProps: 'opacity,transform' }));
   gsap.to('#cities', { xPercent: -8, ease: 'none', scrollTrigger: { trigger: '.cities', start: 'top bottom', end: 'bottom top', scrub: true } });
 
   // ---- Chapter VI: blades are drawn
-  $$('.katana').forEach((k, i) => {
-    gsap.timeline({ scrollTrigger: { trigger: k, start: 'top 85%', once: true, onEnter: () => setTimeout(() => Snd.shing(), i * 180) } })
-      .from($('.blade', k), { scaleX: 0, duration: 1.3, ease: 'expo.out', delay: i * .18 })
-      .from($('.k-val', k), { opacity: 0, x: -10, duration: .6 }, '-=.6')
-      .from($('.k-name', k), { opacity: 0, x: -30, duration: .8 }, 0);
-  });
-  ScrollTrigger.batch('.waza div, .certs li', { start: 'top 92%', once: true, onEnter: b => gsap.from(b, { opacity: 0, y: 24, stagger: .05, duration: .8, clearProps: 'opacity,transform' }) });
+  $$('.katana').forEach((k, i) => seeTl(k, tl => tl
+    .from($('.k-name', k), { opacity: 0, x: -30, duration: .8 }, 0)
+    .from($('.blade', k), { scaleX: 0, duration: 1.3, ease: 'expo.out' }, .1 + (FINE ? i * .18 : 0))
+    .from($('.k-val', k), { opacity: 0, x: -10, duration: .6 }, '-=.6'), () => setTimeout(() => Snd.shing(), FINE ? i * 180 : 0)));
+  $$('.waza div, .certs li').forEach(el => seeFrom(el, { opacity: 0, y: 24, duration: .8, clearProps: 'opacity,transform' }));
 
   // ---- Chapter VII: hanging scrolls unroll
-  $$('.jiku').forEach((j, i) => {
-    gsap.from($('.jiku-in', j), { clipPath: 'inset(0 0 100% 0)', duration: 1.6, ease: 'expo.inOut', delay: i * .12,
-      scrollTrigger: { trigger: j, start: 'top 85%', once: true }, clearProps: 'clipPath' });
-  });
+  $$('.jiku').forEach(j => seeFrom($('.jiku-in', j), { clipPath: 'inset(0 0 100% 0)', duration: 1.6, ease: 'expo.inOut', clearProps: 'clipPath' }, j));
 
   // ---- Epilogue
-  gsap.from('.epi-en', { scale: 1.4, opacity: 0, filter: 'blur(20px)', duration: 2, ease: 'expo.out', scrollTrigger: { trigger: '.epi', start: 'top 75%', once: true } });
-  gsap.from('.epi-copy > *', { opacity: 0, y: 30, stagger: .12, duration: 1, scrollTrigger: { trigger: '.epi', start: 'top 70%', once: true } });
+  seeFrom($('.epi-en'), { scale: 1.4, opacity: 0, filter: 'blur(20px)', duration: 2, ease: 'expo.out', clearProps: 'all' });
+  $$('.epi-copy > *').forEach(el => seeFrom(el, { opacity: 0, y: 30, duration: 1, clearProps: 'opacity,transform' }));
   gsap.fromTo('.fin-sun, .fin-halo', { attr: { cy: 640 } }, { attr: { cy: 470 }, ease: 'none', scrollTrigger: { trigger: '.finale', start: 'top bottom', end: 'bottom bottom', scrub: 1 } });
   gsap.fromTo('.fin-walker', { x: -620 }, { x: 0, ease: 'none', scrollTrigger: { trigger: '.finale', start: 'top bottom', end: 'bottom bottom', scrub: 1 } });
-  ScrollTrigger.create({ trigger: '.finale', start: 'bottom bottom', once: true, onEnter: () => {
-    gsap.fromTo('.fin-seal', { scale: 3, rotation: -40, opacity: 0 }, { scale: 1, rotation: -5, opacity: 1, duration: .45, ease: 'power4.in', onComplete: () => Snd.taiko(.9) });
-  } });
+  onSee($('.fin-seal'), () => gsap.fromTo('.fin-seal', { scale: 3, rotation: -40, opacity: 0 }, { scale: 1, rotation: -5, opacity: 1, duration: .45, delay: .4, ease: 'power4.in', onComplete: () => Snd.taiko(.9) }));
 
   // ---- tilt on honour cards
   if (FINE) $$('[data-tilt]').forEach(c => {
