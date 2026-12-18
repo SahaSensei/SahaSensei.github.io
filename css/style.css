@@ -101,7 +101,7 @@ html.ja .inc-label{font-family:var(--jp);letter-spacing:.3em}
 .inc-label em{font-style:normal;color:var(--gold)}
 
 /* fusuma transition (chapter jumps) */
-.fusuma{position:fixed;inset:0;z-index:1400;pointer-events:none;visibility:hidden}
+.fusuma{position:fixed;inset:0;z-index:1400;pointer-events:none;visibility:hidden;overflow:hidden}
 .fz{position:absolute;top:0;bottom:0;width:50.5%;background:#140c09;overflow:hidden}
 .fz::after{content:"";position:absolute;inset:0;background-image:var(--seigaiha);background-size:56px 28px;opacity:.08}
 .fz-l{left:0;box-shadow:inset -2px 0 0 rgba(201,162,75,.4)}
@@ -139,6 +139,15 @@ html.ja .inc-label{font-family:var(--jp);letter-spacing:.3em}
 .sound-btn.on .bars i{animation:eq 1s ease-in-out infinite}
 .sound-btn.on .bars i:nth-child(2){animation-delay:-.3s}.sound-btn.on .bars i:nth-child(3){animation-delay:-.6s}.sound-btn.on .bars i:nth-child(4){animation-delay:-.15s}
 @keyframes eq{50%{height:14px}}
+.motion-btn{position:relative;margin-right:-10px;transition:opacity .4s,border-color .4s}
+.mo-k{font:400 17px/1 var(--brush);color:var(--gold);transform:translateY(1px)}
+.motion-btn::after{content:"";position:absolute;left:50%;top:50%;width:24px;margin:-.5px 0 0 -12px;height:1.5px;background:var(--ver);transform:rotate(-40deg) scaleX(0);transition:transform .4s var(--ease)}
+.motion-btn.off{opacity:.6;border-color:rgba(201,162,75,.2)}
+.motion-btn.off::after{transform:rotate(-40deg) scaleX(1)}
+/* calm motion: stop the looping decorative movement (reveals stay, quicker) */
+html.calm .grain,html.calm .gold,html.calm .tw,html.calm .crane,html.calm .kumo-a,html.calm .kumo-b,html.calm .win,html.calm .lant,
+html.calm .ninja-hero,html.calm .cities-track,html.calm .ly-mist i,html.calm .scroll-cue i::after,html.calm .shadow-cat svg,
+html.calm .shadow-cat .eye,html.calm .cursor.hot .c-shuri,html.calm .ch-num,html.calm .epi-en,html.calm .blade::after,html.calm .smoke{animation:none!important}
 .menu-btn{display:flex;align-items:center;gap:12px;font:400 12px var(--ui);letter-spacing:.34em;text-transform:uppercase;color:var(--gold-l)}
 html.ja .menu-btn{font-family:var(--jp);letter-spacing:.3em}
 .menu-btn i{position:relative;width:26px;height:9px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);transition:transform .5s var(--ease)}
@@ -391,6 +400,7 @@ html.ja .honour p{font-size:14px;line-height:1.9}
 .cities-track span{font:300 clamp(36px,4.6vw,66px)/1.1 var(--serif);color:transparent;-webkit-text-stroke:1px rgba(201,162,75,.45);padding:0 28px;letter-spacing:.04em}
 .cities-track span.jp{font-family:var(--jp);font-weight:500;-webkit-text-stroke:0;color:rgba(179,38,30,.75);font-size:clamp(26px,3vw,42px)}
 @keyframes marq{to{transform:translateX(-50%)}}
+#pilgrim{overflow-x:clip}
 .ema-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:56px 26px;padding-top:30px}
 .ema{position:relative;transform-origin:50% -26px;cursor:pointer}
 .ema.hide{display:none}
@@ -546,6 +556,7 @@ html.ja .toast{font-size:14px}
   .brand-txt small{display:none}
   .nav-r{gap:10px}
   .menu-btn>span{display:none}
+  .nav-r{gap:7px}.sound-btn{width:34px;height:34px}.motion-btn{margin-right:0}.mo-k{font-size:15px}
   .shadows{padding:5px 7px}
   .hero-copy{left:8vw;right:8vw;top:auto;bottom:22vh;margin-top:0}
   .hero-vert{display:none}
@@ -581,6 +592,9 @@ html.ja .toast{font-size:14px}
   .lang-toggle button{white-space:nowrap}
   .kakejiku{grid-template-columns:1fr}
   .lang-toggle button{padding:6px 9px}
+  .brand-kamon{width:34px;height:34px}
+  .nav-r{gap:6px}.shadows{padding:5px 6px;gap:4px;letter-spacing:.06em}
+  .lang-toggle button{padding:6px 8px}
   .sc-row{grid-template-columns:1fr;gap:10px}
   .sc-pub{grid-column:auto}
   .mini-scroll{display:none}

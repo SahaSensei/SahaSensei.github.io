@@ -5,7 +5,11 @@ const S = window.SITE;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const G = !!(window.gsap && window.ScrollTrigger);
-const RM = false; // the cinematic motion is the experience: play it on every OS, even with system animations off
+// Full motion is the default on every OS, even with system animations off. Visitors who
+// want less can pick "calm" with the 動 button in the top bar; the choice is remembered.
+let CALM = false, introDone = false;
+try { CALM = localStorage.getItem('ss-motion') === 'calm'; } catch (e) { /* private mode */ }
+document.documentElement.classList.toggle('calm', CALM);
 const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const isMobile = () => innerWidth <= 900;
 const T = (en, ja) => `<span class="l-en">${en}</span><span class="l-ja" lang="ja">${ja}</span>`;
@@ -516,6 +520,7 @@ const FX = (() => {
     requestAnimationFrame(frame);
     if (document.hidden) return;
     x.clearRect(0, 0, W, H);
+    if (CALM) { P.length = 0; return; }
     wind += (((mouse.x / W) - .5) * .8 - wind) * .02;
     if (count('dust') < (heroOn ? 46 : 22)) add({ k: 'dust', x: R(0, W), y: H + 10, vx: R(-.2, .2), vy: R(-.7, -.2), r: R(.6, 1.8), life: R(300, 700), l: 1, ph: R(0, 6) });
     if (count('leaf') < (heroOn ? 10 : 4) + storm) leaf();
@@ -701,7 +706,7 @@ function jump(id) {
     lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y);
     if (G) ScrollTrigger.update();
   };
-  if (!G || RM) { go(); return; }
+  if (!G || CALM) { go(); return; }
   const fz = $('#fusuma');
   gsap.timeline()
     .set(fz, { visibility: 'visible' })
@@ -715,12 +720,32 @@ function jump(id) {
 
 /* ============ LENIS ============ */
 let lenis = null;
-if (G && window.Lenis && !RM && FINE) {
-  lenis = new Lenis({ lerp: .085, smoothWheel: true, wheelMultiplier: .9 });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add(t => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
+function smooth(on) {
+  if (!(G && window.Lenis && FINE)) return;
+  if (on && !lenis) {
+    lenis = new Lenis({ lerp: .085, smoothWheel: true, wheelMultiplier: .9 });
+    lenis.on('scroll', ScrollTrigger.update);
+    if (!introDone) lenis.stop();
+  } else if (!on && lenis) { lenis.destroy(); lenis = null; }
 }
+if (G && window.Lenis && FINE) { gsap.ticker.add(t => lenis && lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
+smooth(!CALM);
+if (G) gsap.globalTimeline.timeScale(CALM ? 2.5 : 1);
+
+/* ============ MOTION SWITCH (full ↔ calm) ============ */
+(function motionSwitch() {
+  const b = $('#motionBtn'); if (!b) return;
+  const show = () => { b.classList.toggle('off', CALM); b.setAttribute('aria-pressed', String(!CALM)); };
+  show();
+  b.addEventListener('click', () => {
+    CALM = !CALM;
+    try { localStorage.setItem('ss-motion', CALM ? 'calm' : 'full'); } catch (e) { /* ignore */ }
+    document.documentElement.classList.toggle('calm', CALM);
+    show(); smooth(!CALM);
+    if (G) { gsap.globalTimeline.timeScale(CALM ? 2.5 : 1); ScrollTrigger.refresh(); }
+    toast('動', CALM ? T('Calm motion: gentler animations, no drifting particles.', '静の型：動きを穏やかに。') : T('Full motion: the chronicle in all its movement.', '動の型：物語を存分に。'));
+  });
+})();
 let rsT; const refreshSoon = () => { if (!G) return; clearTimeout(rsT); rsT = setTimeout(() => ScrollTrigger.refresh(), 120); };
 
 /* ============ SCROLL STORY ============ */
@@ -887,7 +912,8 @@ function story() {
   const ly = $$('.ly[data-d]');
   let cx = 0, cy = 0;
   (function loop() {
-    cx += (mouse.nx - cx) * .05; cy += (mouse.ny - cy) * .05;
+    const tx = CALM ? 0 : mouse.nx, ty = CALM ? 0 : mouse.ny;
+    cx += (tx - cx) * .05; cy += (ty - cy) * .05;
     ly.forEach(l => { const d = +l.dataset.d * 620; l.style.translate = `${(-cx * d).toFixed(1)}px ${(-cy * d * .5).toFixed(1)}px`; });
     requestAnimationFrame(loop);
   })();
@@ -905,7 +931,6 @@ function story() {
 })();
 
 /* ============ INTRO CEREMONY ============ */
-let introDone = false;
 function intro(done) {
   const finish = () => { introDone = true; $('#intro').remove(); document.body.classList.remove('locked'); lenis && lenis.start(); done(); };
   document.body.classList.add('locked');
