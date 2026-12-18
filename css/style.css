@@ -611,3 +611,28 @@ html.ja .toast{font-size:14px}
 .ninja-sil{filter:brightness(0) drop-shadow(0 0 2px rgba(255,190,100,.6))}
 .credit-line a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(201,162,75,.35)}
 .credit-line a:hover{color:var(--gold-l)}
+
+/* emaki: watermark kanji + ink-wash hills so the paper never looks bare */
+.st-wm{position:absolute;right:4%;top:50%;transform:translateY(-50%);font:400 min(46vh,360px)/1 var(--brush);color:rgba(70,35,15,.075);pointer-events:none;z-index:0;user-select:none}
+.station>*:not(.st-wm){position:relative;z-index:1}
+.station>.st-seal{position:absolute}
+#emakiHillB{fill:rgba(60,40,22,.07);stroke:none}
+#emakiHillF{fill:rgba(40,24,12,.09);stroke:none}
+
+/* cinematic image interlude */
+.int-scene{min-height:130vh;place-items:center start;padding:0 7vw}
+.int-scene::before,.int-scene::after{display:none}
+.int-bg{position:absolute;inset:0;overflow:hidden;z-index:0}
+.int-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 12%;filter:grayscale(.35) contrast(1.08) brightness(.62) sepia(.18)}
+.int-bg::after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(10,9,8,.94) 0%,rgba(10,9,8,.7) 32%,rgba(10,9,8,.1) 60%,rgba(10,9,8,.35) 100%),
+  linear-gradient(180deg,var(--ink) 0%,rgba(10,9,8,0) 22%,rgba(10,9,8,0) 78%,var(--ink) 100%)}
+.int-scene p{position:relative;z-index:3;max-width:min(620px,48vw);text-align:left;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+@media (max-width:900px){
+  .int-scene{place-items:end start;padding-bottom:18vh}
+  .int-scene p{max-width:none}
+  .int-bg img{object-position:66% 20%}
+  .int-bg::after{background:linear-gradient(180deg,var(--ink) 0%,rgba(10,9,8,.1) 25%,rgba(10,9,8,.35) 55%,rgba(10,9,8,.95) 85%,var(--ink) 100%)}
+}
+
+@media (max-width:900px){#intro .hikite{display:none}}

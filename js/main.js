@@ -221,13 +221,14 @@ function renderEmaki() {
   tr.insertAdjacentHTML('beforeend', S.journey.map(j => {
     const tg = S.tags[j.tag];
     const yr = j.y.replace(/(–.*)/, '<small>$1</small>');
-    return `<article class="station"><span class="st-seal">${tg.k}</span>
+    return `<article class="station"><span class="st-wm" aria-hidden="true">${tg.k}</span><span class="st-seal">${tg.k}</span>
       <div class="st-year">${yr}</div>
       <div class="st-tag">${T(tg.en, tg.ja)}</div>
       <h3 class="st-t">${T(j.en.t, j.ja.t)}</h3>
       <p class="st-s">${T(j.en.s, j.ja.s)}</p>
       <p class="st-d">${T(j.en.d, j.ja.d)}</p></article>`;
   }).join(''));
+  $('#emakiPath').insertAdjacentHTML('afterbegin', '<path id="emakiHillB"/><path id="emakiHillF"/>');
   $('#emakiPath').insertAdjacentHTML('beforeend', '<path id="emakiInk"/>');
   $('#walker').innerHTML = `<img src="${NINJA}" alt="">`;
 }
@@ -241,6 +242,9 @@ function layoutEmakiPath() {
   let d = `M0 ${yAt(0).toFixed(1)}`;
   for (let x = 20; x <= W; x += 20) d += `L${x} ${yAt(x).toFixed(1)}`;
   $('#emakiLine').setAttribute('d', d);
+  // faint ink-wash mountains painted along the whole scroll
+  $('#emakiHillB').setAttribute('d', ridge(17, H * .78, H * .42, 0, W, H, 14).d);
+  $('#emakiHillF').setAttribute('d', ridge(29, H * .9, H * .3, 0, W, H, 14).d);
   const ink = $('#emakiInk');
   ink.setAttribute('d', d);
   const len = ink.getTotalLength();
@@ -803,6 +807,9 @@ function story() {
     });
     gsap.fromTo($('p', sec), { scale: .94 }, { scale: 1.04, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
+
+  gsap.fromTo('.int-bg img', { yPercent: -4, scale: 1.1 }, { yPercent: 4, scale: 1, ease: 'none', scrollTrigger: { trigger: '.int-scene', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.int-bg', { clipPath: 'inset(12% 0 12% 0)' }, { clipPath: 'inset(0% 0 0% 0)', ease: 'none', scrollTrigger: { trigger: '.int-scene', start: 'top bottom', end: 'top 20%', scrub: true } });
 
   // ---- Chapter III: scrolls
   ScrollTrigger.batch('.sc-row', { start: 'top 92%', once: true, onEnter: b => gsap.from(b, { opacity: 0, x: -40, stagger: .06, duration: .9, ease: 'power3.out', clearProps: 'opacity,transform' }) });
