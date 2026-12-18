@@ -5,7 +5,7 @@ const S = window.SITE;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const G = !!(window.gsap && window.ScrollTrigger);
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RM = false; // the cinematic motion is the experience: play it on every OS, even with system animations off
 const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
 const isMobile = () => innerWidth <= 900;
 const T = (en, ja) => `<span class="l-en">${en}</span><span class="l-ja" lang="ja">${ja}</span>`;
