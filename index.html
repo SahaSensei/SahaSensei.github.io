@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saha Sensei · The Chronicle of Dr. Ananya Saha</title>
+<meta name="description" content="Saha Sensei: the chronicle of Dr. Ananya Saha, scholar of manga and anime, Assistant Professor at BIT Mesra. In English and Japanese.">
+<meta property="og:title" content="Saha Sensei · サハ先生">
+<meta property="og:description" content="The chronicle of Dr. Ananya Saha, scholar of manga and Japanese popular culture. A story in seven chapters.">
+<meta name="theme-color" content="#0a0908">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%23a3221a'/%3E%3Ctext x='50' y='70' font-size='62' text-anchor='middle' fill='%23f4e6c0' font-family='serif'%3E侍%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Shippori+Mincho:wght@400;500;700;800&family=Yuji+Boku&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===================== INTRO CEREMONY ===================== -->
+<div id="intro" aria-label="Opening">
+  <div class="door door-l"><div class="door-in"><span class="hikite"></span></div></div>
+  <div class="door door-r"><div class="door-in"><span class="hikite"></span></div></div>
+  <div class="intro-stage" id="introStage">
+    <div class="intro-kamon kamon-slot" data-draw="1"></div>
+    <p class="intro-kicker" id="introKicker"><span class="l-en">A Chronicle in Seven Chapters</span><span class="l-ja">全七章の物語</span></p>
+    <div class="intro-title" id="introTitle">
+      <h1 class="intro-name"><span class="l-en">SAHA&nbsp;SENSEI</span><span class="l-ja">サハ先生</span></h1>
+      <div class="intro-blade" id="introBlade"><i class="glint"></i></div>
+    </div>
+    <div class="gate" id="gate">
+      <div class="gate-lang" role="group" aria-label="Language">
+        <button data-setlang="en" class="gl-btn">English</button>
+        <span class="gl-sep">·</span>
+        <button data-setlang="ja" class="gl-btn">日本語</button>
+      </div>
+      <div class="gate-enter">
+        <button class="enter-btn primary" id="enterSound"><b>音</b><span><span class="l-en">Enter with sound</span><span class="l-ja">音と共に入る</span></span></button>
+        <button class="enter-btn" id="enterSilent"><b>静</b><span><span class="l-en">Enter in silence</span><span class="l-ja">静寂のまま入る</span></span></button>
+      </div>
+      <p class="gate-note"><span class="l-en">Scroll to unfold the story · best with sound</span><span class="l-ja">スクロールで物語が進みます・音あり推奨</span></p>
+    </div>
+  </div>
+  <div class="incense" id="incense"><i class="smoke"></i><b class="ember"></b><span class="inc-label"><span class="l-en">Preparing the chronicle</span><span class="l-ja">物語を支度中</span> <em id="incNum">0</em></span></div>
+</div>
+
+<!-- transitions & overlays -->
+<div class="fusuma" id="fusuma" aria-hidden="true"><div class="fz fz-l"><span class="hikite"></span></div><div class="fz fz-r"><span class="hikite"></span></div></div>
+<div class="langwipe" id="langWipe" aria-hidden="true"><span class="lw-k">文</span></div>
+<div class="grain" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="cursor" id="cursor" aria-hidden="true">
+  <div class="c-dot"></div>
+  <div class="c-ring"><svg viewBox="-20 -20 40 40" class="c-shuri"><path d="M0-18 L4-4 L18 0 L4 4 L0 18 L-4 4 L-18 0 L-4-4Z"/><circle r="3"/></svg></div>
+  <div class="c-label" id="cLabel"></div>
+</div>
+
+<!-- ===================== NAV ===================== -->
+<header class="nav" id="nav">
+  <a href="#prologue" class="brand" data-jump="prologue" data-cursor="Top">
+    <span class="brand-kamon kamon-slot"></span>
+    <span class="brand-txt"><b>SAHA SENSEI</b><small>サハ先生</small></span>
+  </a>
+  <div class="nav-r">
+    <button class="shadows" id="shadowCount" data-cursor="Hidden shadows" title="Seven shadow cats hide in this chronicle">
+      <i>影</i><span id="shadowNum">0</span>/7
+    </button>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button data-setlang="en" aria-label="English">EN</button>
+      <button data-setlang="ja" aria-label="日本語">日本</button>
+      <i class="lt-knob"></i>
+    </div>
+    <button class="sound-btn" id="soundBtn" aria-pressed="false" data-cursor="Sound" aria-label="Toggle sound">
+      <span class="bars"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" data-cursor="Index">
+      <span class="l-en">Chapters</span><span class="l-ja">目次</span><i></i>
+    </button>
+  </div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Chapters"></nav>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="menu-bg"></div>
+  <div class="menu-big" id="menuBig">序</div>
+  <div class="menu-inner">
+    <p class="menu-kicker"><span class="l-en">Table of contents</span><span class="l-ja">目次</span></p>
+    <ol class="menu-list" id="menuList"></ol>
+  </div>
+</div>
+
+<main id="story">
+
+<!-- ===================== PROLOGUE / HERO ===================== -->
+<section class="hero" id="prologue" data-ch="0">
+  <div class="scene" id="scene">
+    <div class="ly ly-sky"></div>
+    <div class="ly" data-d="0.01"><svg class="ly-svg" id="svgMoon" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg></div>
+    <div class="ly" data-d="0.02"><svg class="ly-svg" id="svgKumo" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg></div>
+    <div class="ly" data-d="0.03"><svg class="ly-svg" id="svgFar" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg></div>
+    <div class="ly" data-d="0.05"><svg class="ly-svg" id="svgCastle" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg></div>
+    <div class="ly ly-mist" data-d="0.06"><i></i><i></i><i></i></div>
+    <div class="ly" data-d="0.09"><svg class="ly-svg" id="svgNear" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"></svg></div>
+    <div class="ly ly-fog"></div>
+    <div class="ly ly-shade" id="heroShade"></div>
+  </div>
+
+  <div class="hero-copy" id="heroCopy">
+    <p class="hero-kicker"><span class="l-en">The Chronicle of</span><span class="l-ja">アナニャ・サハ博士の物語</span></p>
+    <h2 class="hero-title">
+      <span class="l-en ht-en"><span class="row" data-split>Saha</span><span class="row" data-split>Sensei</span></span>
+      <span class="l-ja ht-ja" data-split>サハ先生</span>
+    </h2>
+    <p class="hero-sub">
+      <span class="l-en">Dr. Ananya Saha — scholar of manga, professor, storyteller</span>
+      <span class="l-ja">漫画研究者・大学教員・語り部 —— アナニャ・サハ博士</span>
+    </p>
+    <div class="hero-vert" aria-hidden="true">漫画の道を往く</div>
+  </div>
+
+  <div class="narr" id="narr"></div>
+
+  <div class="scroll-cue" id="scrollCue">
+    <span><span class="l-en">Scroll to unfold</span><span class="l-ja">巻物をひらく</span></span>
+    <i></i>
+  </div>
+</section>
+
+<!-- ===================== CHAPTER I · THE PATH ===================== -->
+<section class="chapter" id="path" data-ch="1">
+  <div class="ch-head" data-head></div>
+  <div class="ch-intro wrap">
+    <p class="lede">
+      <span class="l-en">Assistant Professor of English at <b>BIT Mesra</b>, Ranchi. A doctorate from <b>Jawaharlal Nehru University</b> on the ‘outsider’ in modern manga. Principal Investigator of a <b>Sumitomo Foundation</b> study of Japanese popular culture in India. Online she is <b>Dr Otaku</b>, and by night a geek beyond compare.</span>
+      <span class="l-ja"><b>BITメスラ</b>(ランチー)人文社会科学部 助教。<b>ジャワハルラール・ネルー大学</b>にて、現代漫画における「外国人」表象の研究で博士号を取得。<b>住友財団</b>助成「インドにおける日本のポップカルチャーの現状に関する研究」研究代表者。ネットでは<b>Dr Otaku</b>の名で知られ、夜はこの上なきオタクである。</span>
+    </p>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="emaki" id="emaki">
+    <div class="emaki-view">
+      <div class="roller roller-l"></div><div class="roller roller-r"></div>
+      <div class="emaki-track" id="emakiTrack">
+        <svg class="emaki-path" id="emakiPath" preserveAspectRatio="none"><path id="emakiLine"/></svg>
+      </div>
+      <div class="walker" id="walker"></div>
+    </div>
+  </div>
+  <button class="shadow-cat" data-n="0" style="left:44%;top:70px" aria-label="A hidden shadow"></button>
+</section>
+
+<!-- ===================== CHAPTER II · DISCIPLINES ===================== -->
+<section class="chapter alt" id="arts" data-ch="2">
+  <div class="ch-head" data-head></div>
+  <p class="ch-note wrap"><span class="l-en">Six panels of a folding screen, twelve disciplines. Hover a panel and the gold leaf catches the light.</span><span class="l-ja">六曲の屏風に、十二の流派。屏風に触れると、金箔が光を受ける。</span></p>
+  <div class="byobu-stage"><div class="byobu" id="byobu"></div></div>
+  <button class="shadow-cat" data-n="1" style="left:3%;bottom:60px" aria-label="A hidden shadow"></button>
+</section>
+
+<section class="interlude" data-words>
+  <p><span class="l-en">A blade is sharpened on stone. A mind, on stories.</span><span class="l-ja">刃は砥石に研がれ、心は物語に研がれる。</span></p>
+</section>
+
+<!-- ===================== CHAPTER III · SCROLLS ===================== -->
+<section class="chapter" id="scrolls" data-ch="3">
+  <div class="ch-head" data-head></div>
+  <div class="wrap">
+    <div class="filters" id="pubFilters"></div>
+    <ol class="scroll-list" id="scrollList"></ol>
+  </div>
+  <button class="shadow-cat" data-n="2" style="right:2%;top:46%" aria-label="A hidden shadow"></button>
+</section>
+
+<!-- ===================== CHAPTER IV · HONOURS ===================== -->
+<section class="chapter alt" id="honours" data-ch="4">
+  <div class="ch-head" data-head></div>
+  <div class="wrap"><div class="seals" id="seals"></div></div>
+  <button class="shadow-cat" data-n="3" style="left:48%;bottom:20px" aria-label="A hidden shadow"></button>
+</section>
+
+<!-- ===================== CHAPTER V · PILGRIMAGES ===================== -->
+<section class="chapter" id="pilgrim" data-ch="5">
+  <div class="ch-head" data-head></div>
+  <div class="cities" aria-hidden="true"><div class="cities-track" id="cities"></div></div>
+  <div class="wrap">
+    <div class="filters" id="talkFilters"></div>
+    <div class="ema-wall" id="emaWall"></div>
+  </div>
+  <button class="shadow-cat" data-n="4" style="right:4%;top:200px" aria-label="A hidden shadow"></button>
+</section>
+
+<section class="interlude" data-words>
+  <p><span class="l-en">Every lecture hall, a dojo. Every student, a blade yet to be forged.</span><span class="l-ja">教室はすべて道場。学生はみな、まだ鍛えられていない刀。</span></p>
+</section>
+
+<!-- ===================== CHAPTER VI · ARSENAL ===================== -->
+<section class="chapter alt" id="arsenal" data-ch="6">
+  <div class="ch-head" data-head></div>
+  <div class="wrap arsenal">
+    <div class="ars-block">
+      <h3 class="sub-h"><span class="l-en">Four blades · languages</span><span class="l-ja">四振りの刀・言語</span></h3>
+      <div class="katanas" id="katanas"></div>
+    </div>
+    <div class="ars-block">
+      <h3 class="sub-h"><span class="l-en">Techniques</span><span class="l-ja">技</span></h3>
+      <div class="waza" id="waza"></div>
+    </div>
+    <div class="ars-block">
+      <h3 class="sub-h"><span class="l-en">Scroll of training · certificates</span><span class="l-ja">修行の巻・修了証</span></h3>
+      <ol class="certs" id="certs"></ol>
+    </div>
+  </div>
+  <button class="shadow-cat" data-n="5" style="left:2%;top:40%" aria-label="A hidden shadow"></button>
+</section>
+
+<!-- ===================== CHAPTER VII · WORDS ===================== -->
+<section class="chapter" id="words" data-ch="7">
+  <div class="ch-head" data-head></div>
+  <p class="ch-note wrap"><span class="l-en">Essays from the Dr Otaku blog, hung like scrolls in an alcove.</span><span class="l-ja">Dr Otakuのブログより。床の間に掛けた軸のように。記事は英語です。</span></p>
+  <div class="wrap"><div class="kakejiku" id="kakejiku"></div></div>
+  <button class="shadow-cat" data-n="6" style="right:3%;bottom:40px" aria-label="A hidden shadow"></button>
+</section>
+
+<section class="interlude" data-words>
+  <p><span class="l-en">The chronicle is unfinished. The next chapter is yours to write.</span><span class="l-ja">物語はまだ終わらない。次の章を書くのは、あなたである。</span></p>
+</section>
+
+<!-- ===================== EPILOGUE ===================== -->
+<section class="chapter epilogue" id="epilogue" data-ch="8">
+  <div class="ch-head" data-head></div>
+  <div class="wrap epi">
+    <div class="epi-en">縁</div>
+    <div class="epi-copy">
+      <p class="lede"><span class="l-en"><i>En</i> is the thread that ties people together. For collaborations, lectures, supervision, or a long talk about manga, send a letter.</span><span class="l-ja">「縁」とは、人と人を結ぶ糸。共同研究、講演、論文指導、あるいは漫画談義のご相談は、お気軽に文をお送りください。</span></p>
+      <button class="letter" id="copyMail" data-cursor="Copy">
+        <span class="letter-seal">文</span>
+        <span class="letter-txt"><small><span class="l-en">Send a letter · click to copy</span><span class="l-ja">文を送る・クリックでコピー</span></small><b id="mailTxt"></b></span>
+      </button>
+      <div class="links">
+        <a href="https://www.drotaku.in" target="_blank" rel="noopener" data-cursor="Visit">drotaku.in</a>
+        <a href="https://www.linkedin.com/in/ananya-saha-phd-6259436b" target="_blank" rel="noopener" data-cursor="Visit">LinkedIn</a>
+        <a href="https://www.instagram.com/drotaku_ananya" target="_blank" rel="noopener" data-cursor="Visit">Instagram</a>
+        <a href="https://www.facebook.com/drotakucomic" target="_blank" rel="noopener" data-cursor="Visit">Facebook</a>
+        <a href="https://drananyasaha.github.io" target="_blank" rel="noopener" data-cursor="Anime ver."><span class="l-en">The anime edition ✦</span><span class="l-ja">アニメ版サイト ✦</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="finale">
+    <svg id="svgFinale" viewBox="0 0 1600 520" preserveAspectRatio="xMidYMax slice"></svg>
+    <div class="fin-seal">終</div>
+  </div>
+  <footer class="foot">
+    <span>© <span id="yr"></span> Dr. Ananya Saha · サハ先生</span>
+    <span><span class="l-en">Every scene drawn in code. ↑↑↓↓←→←→BA</span><span class="l-ja">全場面はコードで描かれています。↑↑↓↓←→←→BA</span></span>
+  </footer>
+</section>
+
+</main>
+
+<!-- scroll modal -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-bg" data-close></div>
+  <div class="makimono" id="makimono" role="dialog" aria-modal="true">
+    <i class="mk-rod mk-l"></i><i class="mk-rod mk-r"></i>
+    <div class="mk-paper"><div class="mk-body" id="mkBody"></div></div>
+    <button class="mk-x" data-close aria-label="Close">✕</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
